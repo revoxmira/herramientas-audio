@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Herramientas de audio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<style>
+:root{--bg:#0b100f;--bg2:#101715;--card:#151d1a;--card2:#1a2420;--line:#26332e;--txt:#eef5f1;--mut:#9db3a9;--grn:#3ddc84;--grn2:#25b364;--tur:#2dd4bf;--org:#ff8a3d;--red:#ff5a5a;--yel:#ffd166;--r:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,rgba(45,212,191,.14),transparent 60%),radial-gradient(700px 420px at 0% 0%,rgba(61,220,132,.10),transparent 55%),var(--bg);color:var(--txt);font-family:Sora,system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input,textarea{font:inherit}
+button,select{min-height:44px;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 70px}
+header{position:sticky;top:0;z-index:50;background:rgba(11,16,15,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hbar{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.logo .ic{width:36px;height:36px;border-radius:10px;background:#0e2a1c;display:grid;place-items:center;border:1px solid #1e4d33}
+.hbar nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hbar nav a{color:var(--mut);text-decoration:none;font-size:14px;padding:9px 12px;border-radius:999px}
+.hbar nav a:hover{color:var(--txt);background:var(--card2)}
+.hero{text-align:center;padding:56px 0 34px}
+.hero h1{font-size:clamp(36px,6vw,62px);line-height:1.05;margin:0 0 16px;letter-spacing:-.02em}
+.hero h1 .grad{background:linear-gradient(90deg,var(--grn),var(--tur));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:clamp(16px,2.4vw,19px);max-width:760px;margin:0 auto;line-height:1.55}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.pills span{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:7px 13px;font-size:13px}
+.pills b{color:var(--grn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px;margin:26px 0 10px}
+.tcard{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:20px;text-decoration:none;color:var(--txt);display:flex;flex-direction:column;gap:9px;min-height:168px;transition:border-color .15s,transform .15s}
+.tcard:hover{border-color:var(--grn2);transform:translateY(-2px)}
+.tcard .n{font-family:"IBM Plex Mono",monospace;color:var(--grn);font-size:12px;font-weight:700}
+.tcard h3{margin:0;font-size:18px;line-height:1.25}
+.tcard p{margin:0;color:var(--mut);font-size:14px;line-height:1.5;flex:1}
+.tcard .go{color:var(--grn);font-weight:700;font-size:14px}
+section.tool{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:26px;margin-top:26px;scroll-margin-top:84px}
+section.tool h2{margin:0 0 6px;font-size:clamp(24px,3.6vw,32px);letter-spacing:-.01em}
+section.tool .sub{color:var(--mut);margin:0 0 20px;line-height:1.55;max-width:820px}
+.cols{display:grid;grid-template-columns:1.25fr .85fr;gap:22px}
+@media(max-width:820px){.cols{grid-template-columns:1fr}.hbar nav{display:none}section.tool{padding:20px 16px}}
+.display{background:#070b0a;border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center;position:relative;overflow:hidden}
+.display .big{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:clamp(56px,11vw,96px);line-height:1;letter-spacing:-.03em}
+.display .unit{font-size:.32em;color:var(--mut)}
+.display .state{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.18em;color:var(--mut);text-transform:uppercase;margin-bottom:10px}
+.display .state i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#55665e;margin-right:7px}
+.display.live .state i{background:var(--grn);box-shadow:0 0 10px var(--grn)}
+.meterbar{height:14px;border-radius:99px;background:#1c2622;margin:18px 0 8px;overflow:hidden}
+.meterbar>div{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--grn),var(--yel) 65%,var(--org) 82%,var(--red));transition:width .08s linear}
+.scale{display:flex;justify-content:space-between;color:var(--mut);font-family:"IBM Plex Mono",monospace;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:13px;text-align:center}
+.stat b{display:block;font-family:"IBM Plex Mono",monospace;font-size:24px}
+.stat span{color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+canvas.graph{width:100%;height:110px;display:block;background:#070b0a;border:1px solid var(--line);border-radius:14px;margin-top:14px}
+.btn{background:var(--grn);color:#06220f;border:0;border-radius:13px;padding:13px 22px;font-weight:800;font-size:16px}
+.btn:hover{background:#55e695}
+.btn.sec{background:var(--bg2);color:var(--txt);border:1px solid var(--line)}
+.btn.danger{background:var(--red);color:#2b0606}
+.btn.warn{background:var(--org);color:#2b1402}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.row.center{justify-content:center}
+label.ctl{display:block;margin:14px 0}
+label.ctl span{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;margin-bottom:7px}
+label.ctl span b{color:var(--txt);font-family:"IBM Plex Mono",monospace}
+input[type=range]{width:100%;accent-color:var(--grn);height:36px;margin:0}
+select,input[type=text],input[type=number],textarea{background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+textarea{min-height:130px;resize:vertical;line-height:1.55}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{flex:1;background:transparent;border:0;color:var(--mut);border-radius:9px;padding:10px 12px;font-weight:700;white-space:nowrap}
+.seg button.on{background:var(--grn);color:#06220f}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+tr.hot td{color:var(--grn);font-weight:700}
+.note{color:var(--mut);font-size:13.5px;line-height:1.6;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:16px}
+.note b{color:var(--txt)}
+.err{color:var(--red);font-weight:600}
+.ok{color:var(--grn);font-weight:600}
+.drop{border:2px dashed #335046;border-radius:16px;padding:30px 18px;text-align:center;color:var(--mut);cursor:pointer;background:rgba(61,220,132,.03)}
+.drop:hover,.drop.over{border-color:var(--grn);color:var(--txt)}
+.drop b{color:var(--txt);font-size:17px;display:block;margin-bottom:6px}
+canvas.wave{width:100%;height:150px;display:block;background:#070b0a;border:1px solid var(--line);border-radius:14px}
+.fileinfo{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mut);line-height:1.9;word-break:break-word}
+.fileinfo b{color:var(--txt)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px;margin-top:8px}
+.checks label{display:flex;gap:10px;align-items:center;padding:9px 0;cursor:pointer;font-size:15px}
+.checks input{width:22px;height:22px;accent-color:var(--grn);flex:none}
+.dots{display:flex;gap:12px;justify-content:center;margin:18px 0 4px}
+.dots i{width:22px;height:22px;border-radius:50%;background:#22302a;border:1px solid var(--line);transition:background .05s}
+.dots i.on{background:var(--grn);box-shadow:0 0 16px rgba(61,220,132,.7)}
+.dots i.acc.on{background:var(--org);box-shadow:0 0 16px rgba(255,138,61,.7)}
+footer{color:var(--mut);text-align:center;padding:44px 18px 10px;font-size:14px;line-height:1.7}
+.kbd{font-family:"IBM Plex Mono",monospace;background:var(--bg2);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-size:12px}
+.result{border:1px solid var(--grn2);background:rgba(61,220,132,.07);border-radius:16px;padding:20px;margin-top:18px}
+.result h3{margin:0 0 8px;font-size:22px}
+.result p{margin:0;color:var(--mut);line-height:1.6}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="hbar">
+  <div class="logo"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3ddc84" stroke-width="2.4" stroke-linecap="round"><path d="M3 12h2l2-6 3 12 3-16 3 13 2-3h3"/></svg></span>Herramientas de audio</div>
+  <nav>
+    <a href="#decibelios">Decibelios</a><a href="#audicion">Audición</a><a href="#editor">Editor</a>
+    <a href="#grabadora">Grabadora</a><a href="#tonos">Tonos</a><a href="#ruido">Ruido</a>
+    <a href="#metronomo">Metrónomo</a><a href="#voz">Voz y texto</a>
+  </nav>
+</div></header>
+
+<div class="wrap">
+<div class="hero">
+  <h1>Herramientas de audio<br><span class="grad">en tu navegador</span></h1>
+  <p>Mide decibelios, comprueba qué edad tienen tus oídos, edita, recorta, normaliza, graba, afina y genera tonos y ruido. Sin cuenta y sin subir tus archivos a ningún servidor: el proceso ocurre en tu propio dispositivo (solo el dictado usa el reconocimiento de voz de tu navegador).</p>
+  <div class="pills"><span><b>●</b> Sin subir archivos</span><span><b>●</b> Sin registro</span><span><b>●</b> Móvil y ordenador</span><span><b>●</b> Descarga WAV y MP3</span></div>
+</div>
+
+<div class="grid" id="cards"></div>
+
+<!-- ============ DECIBELIOS ============ -->
+<section class="tool" id="decibelios">
+  <h2>Medidor de decibelios</h2>
+  <p class="sub">Usa el micrófono de tu dispositivo para estimar el nivel sonoro ambiente en tiempo real, con mínimo, promedio, máximo e historial. Mide entre 30 y 60 segundos para un promedio más estable.</p>
+  <div class="cols">
+    <div>
+      <div class="display" id="dbDisplay">
+        <div class="state"><i></i><span id="dbState">Sin medir</span></div>
+        <div class="big"><span id="dbVal">--</span><span class="unit"> dB</span></div>
+        <div id="dbLabel" style="color:var(--mut);margin-top:6px">Pulsa «Empezar a medir» y acepta el micrófono</div>
+        <div class="meterbar"><div id="dbBar"></div></div>
+        <div class="scale"><span>0</span><span>30</span><span>50</span><span>70</span><span>90</span><span>110</span><span>130</span></div>
+      </div>
+      <canvas class="graph" id="dbGraph" width="900" height="220"></canvas>
+      <div class="stats">
+        <div class="stat"><b id="dbMin" style="color:var(--grn)">--</b><span>Mín dB</span></div>
+        <div class="stat"><b id="dbAvg" style="color:var(--tur)">--</b><span>Promedio dB</span></div>
+        <div class="stat"><b id="dbMax" style="color:var(--red)">--</b><span>Máx dB</span></div>
+        <div class="stat"><b id="dbTime" style="color:var(--org)">0:00</b><span>Duración</span></div>
+      </div>
+      <div class="row center">
+        <button class="btn" id="dbBtn">Empezar a medir</button>
+        <button class="btn sec" id="dbReset">Reiniciar valores</button>
+      </div>
+      <p class="err" id="dbErr"></p>
+      <label class="ctl"><span>Calibración (ajuste del micrófono) <b id="dbCalVal">+100 dB</b></span>
+        <input type="range" id="dbCal" min="80" max="115" step="1" value="100"></label>
+      <p class="note">Los micrófonos de móvil y ordenador no están calibrados como un sonómetro profesional, así que el valor es una <b>estimación</b> útil para comparar ambientes. Si conoces el nivel real de un sitio, ajusta la calibración hasta que coincida.</p>
+    </div>
+    <div>
+      <h3 style="margin-top:2px">¿A qué equivale cada nivel?</h3>
+      <table id="dbTable"><thead><tr><th>dB</th><th>Ejemplo</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AUDICIÓN ============ -->
+<section class="tool" id="audicion">
+  <h2>Test de audición: ¿qué edad tienen tus oídos?</h2>
+  <p class="sub">Un tono sube de 8 a 20 kHz: pulsa el botón (o la tecla <span class="kbd">Espacio</span>) en cuanto deje de oírse. El tono más agudo que aún oyes indica, más o menos, la edad de tus oídos. Ponte auriculares y baja el volumen antes de empezar.</p>
+  <div class="cols">
+    <div>
+      <div class="display" id="hearDisplay">
+        <div class="state"><i></i><span id="hearState">Listo</span></div>
+        <div class="big"><span id="hearVal">8,0</span><span class="unit"> kHz</span></div>
+        <div id="hearHint" style="color:var(--mut);margin-top:6px">Auriculares puestos y volumen bajo. Luego pulsa Empezar.</div>
+        <div class="meterbar"><div id="hearBar"></div></div>
+        <div class="scale"><span>8</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span><span>20 kHz</span></div>
+      </div>
+      <label class="ctl"><span>Oído a probar</span></label>
+      <div class="seg" id="earSeg">
+        <button data-ear="-1">Izquierdo</button><button data-ear="0" class="on">Ambos</button><button data-ear="1">Derecho</button>
+      </div>
+      <div class="row center">
+        <button class="btn" id="hearBtn">Empezar el test</button>
+        <button class="btn warn" id="hearStop" hidden>Ya no lo oigo</button>
+      </div>
+      <div class="result" id="hearResult" hidden></div>
+    </div>
+    <div>
+      <h3 style="margin-top:2px">Qué significa tu resultado</h3>
+      <table id="hearTable"><thead><tr><th>Tono más agudo</th><th>Edad auditiva aprox.</th></tr></thead><tbody></tbody></table>
+      <p class="note"><b>No es un test médico.</b> Es una estimación por curiosidad: tus auriculares, el volumen y la sala mueven el resultado, y los altavoces de móvil a menudo no reproducen los tonos más agudos. Repítelo con los mismos auriculares si quieres comparar, y prueba cada oído por separado: suelen ser distintos. Si notas pérdida de audición, acude a un especialista.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EDITOR ============ -->
+<section class="tool" id="editor">
+  <h2>Editor rápido de audio</h2>
+  <p class="sub">Carga un audio o un vídeo y trabaja sobre él sin subirlo: recorta el fragmento exacto, extrae el audio del vídeo, normaliza, sube el volumen, cambia la velocidad o el tono de voz, invierte, añade eco y fundidos, y descarga en WAV o MP3.</p>
+  <div class="drop" id="edDrop"><b>Arrastra aquí tu audio o vídeo</b>o pulsa para elegirlo · MP3, WAV, M4A, FLAC, OGG, MP4, MOV, WebM…</div>
+  <input type="file" id="edFile" accept="audio/*,video/*" hidden>
+  <div id="edBody" hidden>
+    <p class="fileinfo" id="edInfo" style="margin:16px 0 10px"></p>
+    <canvas class="wave" id="edWave" width="1100" height="300"></canvas>
+    <div class="cols" style="margin-top:8px">
+      <div>
+        <label class="ctl"><span>Inicio del fragmento <b id="edStartVal">0,0 s</b></span>
+          <input type="range" id="edStart" min="0" max="1000" value="0"></label>
+        <label class="ctl"><span>Fin del fragmento <b id="edEndVal">0,0 s</b></span>
+          <input type="range" id="edEnd" min="0" max="1000" value="1000"></label>
+        <label class="ctl"><span>Velocidad (conserva o cambia el tono según el efecto) <b id="edSpeedVal">1,00×</b></span>
+          <input type="range" id="edSpeed" min="50" max="200" value="100"></label>
+        <label class="ctl"><span>Ganancia <b id="edGainVal">0 dB</b></span>
+          <input type="range" id="edGain" min="-24" max="24" step="0.5" value="0"></label>
+        <label class="ctl"><span>Fundido de entrada / salida <b id="edFadeVal">0,0 s</b></span>
+          <input type="range" id="edFade" min="0" max="50" value="0"></label>
+      </div>
+      <div>
+        <label class="ctl"><span>Efecto de voz</span>
+          <select id="edVoice">
+            <option value="none">Sin efecto</option>
+            <option value="ardilla">Ardilla (agudo y rápido)</option>
+            <option value="monstruo">Monstruo (grave y lento)</option>
+            <option value="robot">Robot</option>
+            <option value="radio">Radio antigua</option>
+            <option value="telefono">Teléfono</option>
+          </select></label>
+        <div class="checks">
+          <label><input type="checkbox" id="edNorm"> Normalizar pico a −1 dB</label>
+          <label><input type="checkbox" id="edReverse"> Poner al revés</label>
+          <label><input type="checkbox" id="edEcho"> Añadir eco</label>
+          <label><input type="checkbox" id="edMono"> Pasar a mono</label>
+        </div>
+        <label class="ctl"><span>Formato de descarga</span>
+          <select id="edFmt"><option value="wav">WAV (sin pérdida)</option><option value="mp3">MP3 192 kbps</option></select></label>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn sec" id="edPlayOrig">▶ Escuchar original</button>
+      <button class="btn" id="edPlay">▶ Escuchar resultado</button>
+      <button class="btn warn" id="edDownload">Descargar resultado</button>
+      <span id="edMsg" class="ok"></span>
+    </div>
+  </div>
+  <p class="err" id="edErr"></p>
+
+  <h3 style="margin:34px 0 6px;font-size:21px">Unir varios audios en uno</h3>
+  <p class="sub" style="margin-bottom:14px">Elige dos o más archivos y se unirán en el orden elegido, en un solo WAV.</p>
+  <div class="row" style="margin-top:0">
+    <button class="btn sec" id="joinPick">Elegir archivos para unir</button>
+    <input type="file" id="joinFiles" accept="audio/*,video/*" multiple hidden>
+    <button class="btn" id="joinBtn" disabled>Unir y descargar WAV</button>
+    <span id="joinMsg" style="color:var(--mut)"></span>
+  </div>
+</section>
+
+<!-- ============ GRABADORA ============ -->
+<section class="tool" id="grabadora">
+  <h2>Grabadora de micrófono</h2>
+  <p class="sub">Graba tu voz o el ambiente con el micrófono, escucha el resultado y descárgalo en WAV. Nada sale de tu dispositivo.</p>
+  <div class="display" id="recDisplay">
+    <div class="state"><i></i><span id="recState">Listo para grabar</span></div>
+    <div class="big" id="recTime">0:00</div>
+    <div class="meterbar"><div id="recBar"></div></div>
+    <div class="scale"><span>-60</span><span>-40</span><span>-20</span><span>-12</span><span>-6</span><span>0 dB</span></div>
+  </div>
+  <div class="row center">
+    <button class="btn danger" id="recBtn">● Grabar</button>
+    <button class="btn sec" id="recPlay" disabled>▶ Escuchar</button>
+    <button class="btn warn" id="recDown" disabled>Descargar WAV</button>
+  </div>
+  <p class="err" id="recErr" style="text-align:center"></p>
+</section>
+
+<!-- ============ TONOS ============ -->
+<section class="tool" id="tonos">
+  <h2>Generador de tonos</h2>
+  <p class="sub">Tono puro de 20 Hz a 20 kHz para probar auriculares, altavoces y cada oído por separado. Ojo con el volumen en frecuencias agudas.</p>
+  <div class="cols">
+    <div>
+      <div class="display" id="toneDisplay">
+        <div class="state"><i></i><span id="toneState">Parado</span></div>
+        <div class="big"><span id="toneVal">440</span><span class="unit"> Hz</span></div>
+        <div id="toneNote" style="color:var(--mut);margin-top:6px">La4 · nota de afinación</div>
+      </div>
+      <label class="ctl"><span>Frecuencia <b id="toneFreqVal">440 Hz</b></span>
+        <input type="range" id="toneFreq" min="0" max="10000" value="4475"></label>
+      <label class="ctl"><span>Volumen <b id="toneVolVal">30 %</b></span>
+        <input type="range" id="toneVol" min="0" max="100" value="30"></label>
+      <div class="row center"><button class="btn" id="toneBtn">▶ Reproducir tono</button></div>
+    </div>
+    <div>
+      <label class="ctl"><span>Forma de onda</span></label>
+      <div class="seg" id="waveSeg">
+        <button data-w="sine" class="on">Seno</button><button data-w="triangle">Triángulo</button>
+        <button data-w="square">Cuadrada</button><button data-w="sawtooth">Sierra</button>
+      </div>
+      <label class="ctl"><span>Canal</span></label>
+      <div class="seg" id="chanSeg">
+        <button data-c="-1">Izquierdo</button><button data-c="0" class="on">Ambos</button><button data-c="1">Derecho</button>
+      </div>
+      <label class="ctl"><span>Frecuencias rápidas</span></label>
+      <div class="seg" id="quickSeg" style="flex-wrap:wrap"></div>
+      <p class="note">Para comprobar graves usa 30–60 Hz; para agudos, 12–16 kHz. Si un oído oye el tono y el otro no al mismo volumen, repite el test de audición por separado.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RUIDO ============ -->
+<section class="tool" id="ruido">
+  <h2>Ruido blanco, rosa y marrón</h2>
+  <p class="sub">Para dormir, concentrarse o calmar a un bebé, con temporizador de apagado. También puedes descargar un minuto en WAV.</p>
+  <div class="seg" id="noiseSeg" style="max-width:560px">
+    <button data-n="white" class="on">Blanco</button><button data-n="pink">Rosa</button><button data-n="brown">Marrón</button>
+  </div>
+  <div class="cols" style="margin-top:10px">
+    <div>
+      <label class="ctl"><span>Volumen <b id="noiseVolVal">40 %</b></span>
+        <input type="range" id="noiseVol" min="0" max="100" value="40"></label>
+      <div class="row">
+        <button class="btn" id="noiseBtn">▶ Escuchar</button>
+        <button class="btn sec" id="noiseDown">Descargar 1 minuto WAV</button>
+      </div>
+    </div>
+    <div>
+      <label class="ctl"><span>Apagar automáticamente</span>
+        <select id="noiseTimer">
+          <option value="0">Sin temporizador</option><option value="5">En 5 minutos</option>
+          <option value="15">En 15 minutos</option><option value="30">En 30 minutos</option>
+          <option value="60">En 1 hora</option>
+        </select></label>
+      <p class="note" id="noiseDesc"><b>Blanco:</b> todas las frecuencias al mismo nivel, como una tele sin señal. El <b>rosa</b> suena más suave, parecido a la lluvia. El <b>marrón</b> es grave y profundo, como un trueno lejano.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METRÓNOMO + AFINADOR ============ -->
+<section class="tool" id="metronomo">
+  <h2>Metrónomo y afinador</h2>
+  <p class="sub">Metrónomo de 30 a 250 BPM con compases y botón para marcar el tempo a golpecitos; y afinador por micrófono para guitarra, ukelele o voz.</p>
+  <div class="cols">
+    <div>
+      <div class="display" id="metroDisplay">
+        <div class="state"><i></i><span id="metroState">Parado</span></div>
+        <div class="big"><span id="metroVal">100</span><span class="unit"> BPM</span></div>
+        <div class="dots" id="metroDots"></div>
+      </div>
+      <label class="ctl"><span>Tempo <b id="metroBpmVal">100 BPM</b></span>
+        <input type="range" id="metroBpm" min="30" max="250" value="100"></label>
+      <label class="ctl"><span>Compás</span></label>
+      <div class="seg" id="beatSeg">
+        <button data-b="2">2/4</button><button data-b="3">3/4</button>
+        <button data-b="4" class="on">4/4</button><button data-b="6">6/8</button>
+      </div>
+      <div class="row center">
+        <button class="btn" id="metroBtn">▶ Empezar</button>
+        <button class="btn sec" id="tapBtn">Marca el tempo</button>
+      </div>
+    </div>
+    <div>
+      <div class="display" id="tunerDisplay">
+        <div class="state"><i></i><span id="tunerState">Afinador parado</span></div>
+        <div class="big" id="tunerNote">--</div>
+        <div id="tunerHz" style="color:var(--mut);font-family:'IBM Plex Mono',monospace;margin-top:6px">Toca una cuerda o canta una nota</div>
+        <div class="meterbar" style="position:relative"><div id="tunerNeedle" style="position:absolute;left:50%;top:0;width:4px;height:100%;background:var(--org);transition:left .1s"></div></div>
+        <div class="scale"><span>-50 cents</span><span>afinado</span><span>+50 cents</span></div>
+      </div>
+      <div class="row center"><button class="btn sec" id="tunerBtn">Activar afinador (micrófono)</button></div>
+      <p class="err" id="tunerErr" style="text-align:center"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VOZ Y TEXTO ============ -->
+<section class="tool" id="voz">
+  <h2>Texto a voz y voz a texto</h2>
+  <p class="sub">Escucha cualquier texto leído en voz alta con las voces de tu dispositivo, o dicta por el micrófono y convierte tu voz en texto para copiar o descargar.</p>
+  <div class="cols">
+    <div>
+      <h3 style="margin-top:2px">Texto a voz</h3>
+      <textarea id="ttsText" placeholder="Escribe o pega aquí el texto que quieres escuchar…">Hola, esto es una prueba de voz. Escribe lo que quieras y pulsa escuchar.</textarea>
+      <label class="ctl"><span>Voz</span><select id="ttsVoice"></select></label>
+      <label class="ctl"><span>Velocidad <b id="ttsRateVal">1,0×</b></span>
+        <input type="range" id="ttsRate" min="50" max="200" value="100"></label>
+      <label class="ctl"><span>Tono <b id="ttsPitchVal">1,0</b></span>
+        <input type="range" id="ttsPitch" min="50" max="200" value="100"></label>
+      <div class="row">
+        <button class="btn" id="ttsBtn">▶ Escuchar</button>
+        <button class="btn sec" id="ttsStop">Parar</button>
+      </div>
+    </div>
+    <div>
+      <h3 style="margin-top:2px">Voz a texto (dictado)</h3>
+      <textarea id="sttText" placeholder="Pulsa «Dictar» y habla: tu voz aparecerá aquí escrita…"></textarea>
+      <div class="row">
+        <button class="btn" id="sttBtn">● Dictar</button>
+        <button class="btn sec" id="sttCopy">Copiar texto</button>
+        <button class="btn sec" id="sttDown">Descargar .txt</button>
+      </div>
+      <p class="note" id="sttNote">El dictado usa el reconocimiento de voz del navegador (funciona en Chrome y Edge; en Safari puede no estar disponible). Según el navegador, el audio dictado puede enviarse a su servicio de reconocimiento para transcribirlo; el resto de herramientas trabaja solo en tu dispositivo.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Herramientas de audio · Tus archivos y grabaciones no se suben a ningún servidor; solo el dictado usa el reconocimiento de voz del navegador.<br>
+  El medidor de decibelios y el test de audición son estimaciones orientativas, no instrumentos médicos ni de medición oficial.
+</footer>
+</div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(n,d){return n.toFixed(d===undefined?1:d).replace(".",",")}
+function fmtTime(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+var AC=null;
+function ctx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function downloadBlob(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800)}
+function bufferToWav(buf){
+  var ch=Math.min(2,buf.numberOfChannels),sr=buf.sampleRate,len=buf.length;
+  var bytes=44+len*ch*2,ab=new ArrayBuffer(bytes),v=new DataView(ab);
+  function ws(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}
+  ws(0,"RIFF");v.setUint32(4,bytes-8,true);ws(8,"WAVEfmt ");v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);
+  v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);
+  ws(36,"data");v.setUint32(40,len*ch*2,true);
+  var chans=[];for(var c=0;c<ch;c++)chans.push(buf.getChannelData(c));
+  var o=44;
+  for(var i=0;i<len;i++)for(var c2=0;c2<ch;c2++){
+    var s=Math.max(-1,Math.min(1,chans[c2][i]));
+    v.setInt16(o,s<0?s*32768:s*32767,true);o+=2;
+  }
+  return new Blob([ab],{type:"audio/wav"});
+}
+function bufferToMp3(buf){
+  var ch=Math.min(2,buf.numberOfChannels),sr=buf.sampleRate;
+  var enc=new lamejs.Mp3Encoder(ch,sr,192),parts=[],block=1152;
+  function toI16(f){var a=new Int16Array(f.length);for(var i=0;i<f.length;i++){var s=Math.max(-1,Math.min(1,f[i]));a[i]=s<0?s*32768:s*32767}return a}
+  var L=toI16(buf.getChannelData(0)),R=ch>1?toI16(buf.getChannelData(1)):null;
+  for(var i=0;i<L.length;i+=block){
+    var d=ch>1?enc.encodeBuffer(L.subarray(i,i+block),R.subarray(i,i+block)):enc.encodeBuffer(L.subarray(i,i+block));
+    if(d.length)parts.push(new Uint8Array(d));
+  }
+  var end=enc.flush();if(end.length)parts.push(new Uint8Array(end));
+  return new Blob(parts,{type:"audio/mpeg"});
+}
+async function micStream(){
+  return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+}
+function micError(e){
+  if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))return "Has denegado el micrófono. Permítelo en los ajustes del navegador y vuelve a intentarlo.";
+  if(e&&e.name==="NotFoundError")return "No se ha encontrado ningún micrófono en este dispositivo.";
+  return "No se pudo abrir el micrófono: "+(e&&e.message?e.message:e);
+}
+
+/* ---------- tarjetas ---------- */
+var TOOLS=[
+ ["01","Medidor de decibelios","Nivel sonoro ambiente en tiempo real con mínimo, promedio, máximo e historial.","#decibelios"],
+ ["02","Test de audición","¿Qué edad tienen tus oídos? Tono de 8 a 20 kHz, por oído si quieres.","#audicion"],
+ ["03","Editor rápido de audio","Recorta, extrae audio de vídeo, normaliza, efectos de voz, eco e invertir.","#editor"],
+ ["04","Unir varios audios","Combina canciones, notas de voz y grabaciones en un solo archivo.","#editor"],
+ ["05","Grabadora de micrófono","Graba, escucha y descarga en WAV sin instalar nada.","#grabadora"],
+ ["06","Generador de tonos","Tono puro de 20 Hz a 20 kHz, por canal, para probar auriculares.","#tonos"],
+ ["07","Ruido blanco, rosa y marrón","Para dormir o concentrarse, con temporizador y descarga.","#ruido"],
+ ["08","Metrónomo online","De 30 a 250 BPM, compases 2/4, 3/4, 4/4 y 6/8, marca el tempo.","#metronomo"],
+ ["09","Afinador por micrófono","Nota y desviación en cents en tiempo real.","#metronomo"],
+ ["10","Texto a voz","Escucha cualquier texto leído con las voces de tu dispositivo.","#voz"],
+ ["11","Voz a texto","Dicta por el micrófono y obtén el texto para copiar o descargar.","#voz"],
+ ["12","Convertir a WAV o MP3","Carga un audio o vídeo en el editor y descárgalo en el formato que elijas.","#editor"]
+];
+$("cards").innerHTML=TOOLS.map(function(t){
+  return '<a class="tcard" href="'+t[3]+'"><span class="n">'+t[0]+'</span><h3>'+t[1]+'</h3><p>'+t[2]+'</p><span class="go">Abrir herramienta →</span></a>';
+}).join("");
+</script>
+<script>
+"use strict";
+/* ---------- DECIBELIOS ---------- */
+var DB_ROWS=[[20,"Susurro, biblioteca tranquila"],[30,"Dormitorio de noche, campo sin viento"],[40,"Sala de estar tranquila, nevera"],[50,"Conversación suave, oficina tranquila"],[60,"Conversación normal, restaurante"],[70,"Aspiradora, tráfico en la calle"],[80,"Timbre, despertador, tráfico intenso"],[90,"Cortacésped, moto, herramientas eléctricas"],[100,"Concierto, discoteca, taladro"],[110,"Sirena cercana, motosierra"],[120,"Avión despegando cerca, trueno fuerte"]];
+$("dbTable").querySelector("tbody").innerHTML=DB_ROWS.map(function(r){
+  return '<tr data-db="'+r[0]+'"><td><b>'+r[0]+' dB</b></td><td>'+r[1]+'</td></tr>';
+}).join("");
+var db={on:false,stream:null,an:null,raf:0,min:999,max:-999,sumE:0,n:0,t0:0,hist:[],smooth:null};
+function dbLabel(v){
+  if(v<30)return "Muy silencioso";if(v<45)return "Silencioso";if(v<60)return "Ambiente tranquilo";
+  if(v<75)return "Moderado";if(v<85)return "Ruidoso";if(v<100)return "Muy ruidoso: cuidado si es prolongado";
+  return "Peligroso para el oído";
+}
+function dbDraw(){
+  var c=$("dbGraph"),g=c.getContext("2d"),W=c.width,H=c.height;
+  g.clearRect(0,0,W,H);
+  g.strokeStyle="#26332e";g.lineWidth=1;
+  [30,50,70,90,110].forEach(function(v){var y=H-(v/130)*H;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();
+    g.fillStyle="#5f7268";g.font="20px IBM Plex Mono";g.fillText(v+"",8,y-6);});
+  if(db.hist.length<2)return;
+  g.beginPath();g.strokeStyle="#3ddc84";g.lineWidth=3;
+  db.hist.forEach(function(v,i){var x=i/(299)*W,y=H-(Math.min(130,Math.max(0,v))/130)*H;i?g.lineTo(x,y):g.moveTo(x,y);});
+  g.stroke();
+}
+dbDraw();
+$("dbCal").addEventListener("input",function(){$("dbCalVal").textContent="+"+this.value+" dB"});
+function dbResetVals(){db.min=999;db.max=-999;db.sumE=0;db.n=0;db.hist=[];db.t0=Date.now();
+  $("dbMin").textContent="--";$("dbAvg").textContent="--";$("dbMax").textContent="--";$("dbTime").textContent="0:00";dbDraw();}
+$("dbReset").addEventListener("click",dbResetVals);
+async function dbStart(){
+  $("dbErr").textContent="";
+  try{db.stream=await micStream()}catch(e){$("dbErr").textContent=micError(e);return}
+  var ac=ctx(),src=ac.createMediaStreamSource(db.stream);
+  db.an=ac.createAnalyser();db.an.fftSize=2048;src.connect(db.an);
+  db.on=true;db.smooth=null;dbResetVals();
+  $("dbDisplay").classList.add("live");$("dbState").textContent="Midiendo";
+  $("dbBtn").textContent="Parar medición";$("dbBtn").classList.add("danger");
+  var data=new Float32Array(db.an.fftSize),lastHist=0;
+  (function loop(ts){
+    if(!db.on)return;
+    db.an.getFloatTimeDomainData(data);
+    var s=0;for(var i=0;i<data.length;i++)s+=data[i]*data[i];
+    var rms=Math.sqrt(s/data.length);
+    var dbfs=20*Math.log10(Math.max(rms,1e-7));
+    var val=dbfs+parseFloat($("dbCal").value);
+    val=Math.max(0,Math.min(130,val));
+    db.smooth=db.smooth===null?val:db.smooth*0.75+val*0.25;
+    var v=db.smooth;
+    $("dbVal").textContent=Math.round(v);
+    $("dbBar").style.width=(v/130*100)+"%";
+    $("dbLabel").textContent=dbLabel(v);
+    if(v<db.min)db.min=v;if(v>db.max)db.max=v;
+    db.sumE+=Math.pow(10,v/10);db.n++;
+    $("dbMin").textContent=Math.round(db.min);
+    $("dbMax").textContent=Math.round(db.max);
+    $("dbAvg").textContent=Math.round(10*Math.log10(db.sumE/db.n));
+    $("dbTime").textContent=fmtTime((Date.now()-db.t0)/1000);
+    document.querySelectorAll("#dbTable tr[data-db]").forEach(function(tr){
+      var base=+tr.getAttribute("data-db");
+      tr.classList.toggle("hot",v>=base-5&&v<base+5);
+    });
+    if(ts-lastHist>200){lastHist=ts;db.hist.push(v);if(db.hist.length>300)db.hist.shift();dbDraw();}
+    db.raf=requestAnimationFrame(loop);
+  })(0);
+}
+function dbStop(){
+  db.on=false;cancelAnimationFrame(db.raf);
+  if(db.stream)db.stream.getTracks().forEach(function(t){t.stop()});
+  $("dbDisplay").classList.remove("live");$("dbState").textContent="Medición parada";
+  $("dbBtn").textContent="Empezar a medir";$("dbBtn").classList.remove("danger");
+}
+$("dbBtn").addEventListener("click",function(){db.on?dbStop():dbStart()});
+
+/* ---------- TEST DE AUDICIÓN ---------- */
+var HEAR_ROWS=[[19,"menos de 20 años"],[17,"unos 20 y pocos"],[16,"alrededor de 30"],[15,"menos de 40"],[14,"menos de 50"],[12,"menos de 60"],[0,"60 o más"]];
+$("hearTable").querySelector("tbody").innerHTML=[
+ ["19 kHz o más","menos de 20"],["17–19 kHz","20 y pocos"],["16–17 kHz","alrededor de 30"],
+ ["15–16 kHz","menos de 40"],["14–15 kHz","menos de 50"],["12–14 kHz","menos de 60"],
+ ["por debajo de 12 kHz","60 o más"]
+].map(function(r){return "<tr><td><b>"+r[0]+"</b></td><td>"+r[1]+"</td></tr>"}).join("");
+var hear={on:false,ear:0,osc:null,gain:null,raf:0,t0:0,freq:8000};
+$("earSeg").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  this.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});
+  b.classList.add("on");hear.ear=parseFloat(b.dataset.ear);
+});
+function hearFreqAt(t){ /* segundos -> Hz: 8-12k en 4s, 12-20k en 30s */
+  if(t<4)return 8000+(12000-8000)*(t/4);
+  return Math.min(20000,12000+(20000-12000)*((t-4)/30));
+}
+function hearStart(){
+  var ac=ctx();
+  hear.osc=ac.createOscillator();hear.osc.type="sine";hear.osc.frequency.value=8000;
+  hear.gain=ac.createGain();hear.gain.gain.value=0;
+  hear.gain.gain.linearRampToValueAtTime(0.12,ac.currentTime+1.2);
+  var out=hear.gain;
+  if(ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=hear.ear;hear.gain.connect(p);out=p;}
+  hear.osc.connect(hear.gain);out.connect(ac.destination);
+  hear.osc.start();hear.on=true;hear.t0=performance.now();
+  $("hearDisplay").classList.add("live");$("hearState").textContent="Escuchando…";
+  $("hearHint").textContent="Pulsa «Ya no lo oigo» en cuanto el tono desaparezca.";
+  $("hearBtn").hidden=true;$("hearStop").hidden=false;$("hearResult").hidden=true;
+  (function loop(){
+    if(!hear.on)return;
+    var t=(performance.now()-hear.t0)/1000;
+    hear.freq=hearFreqAt(t);
+    hear.osc.frequency.setValueAtTime(hear.freq,ac.currentTime);
+    $("hearVal").textContent=fmt(hear.freq/1000,1);
+    $("hearBar").style.width=((hear.freq-8000)/12000*100)+"%";
+    if(hear.freq>=20000){hearFinish(20000,true);return}
+    hear.raf=requestAnimationFrame(loop);
+  })();
+}
+function hearFinish(freq,reachedTop){
+  if(!hear.on)return;
+  hear.on=false;cancelAnimationFrame(hear.raf);
+  var ac=ctx();
+  try{hear.gain.gain.cancelScheduledValues(ac.currentTime);
+    hear.gain.gain.setValueAtTime(hear.gain.gain.value,ac.currentTime);
+    hear.gain.gain.linearRampToValueAtTime(0,ac.currentTime+0.15);
+    hear.osc.stop(ac.currentTime+0.2);}catch(e){}
+  /* compensación del tiempo de reacción (~0,3 s de barrido) */
+  var t=(performance.now()-hear.t0)/1000;
+  var adj=reachedTop?20000:hearFreqAt(Math.max(0,t-0.3));
+  var khz=adj/1000;
+  $("hearDisplay").classList.remove("live");$("hearState").textContent="Test terminado";
+  $("hearVal").textContent=fmt(khz,1);
+  $("hearBar").style.width=((adj-8000)/12000*100)+"%";
+  $("hearHint").textContent="Auriculares puestos y volumen bajo. Luego pulsa Empezar.";
+  $("hearBtn").hidden=false;$("hearBtn").textContent="Repetir el test";$("hearStop").hidden=true;
+  var age="60 o más";
+  for(var i=0;i<HEAR_ROWS.length;i++){if(khz>=HEAR_ROWS[i][0]){age=HEAR_ROWS[i][1];break}}
+  var earTxt=hear.ear<0?"oído izquierdo":hear.ear>0?"oído derecho":"ambos oídos";
+  $("hearResult").hidden=false;
+  $("hearResult").innerHTML="<h3>Tu tono límite: "+fmt(khz,1)+" kHz ("+earTxt+")</h3>"+
+    "<p>Edad auditiva aproximada: <b style='color:var(--grn)'>"+age+"</b>."+
+    (reachedTop?" Has llegado al final del barrido: oyes hasta 20 kHz, el límite del test.":"")+
+    " Es una estimación por curiosidad, no un diagnóstico. Prueba el otro oído por separado para comparar.</p>";
+}
+$("hearBtn").addEventListener("click",hearStart);
+$("hearStop").addEventListener("click",function(){hearFinish(hear.freq,false)});
+document.addEventListener("keydown",function(e){
+  if(e.code==="Space"&&hear.on){e.preventDefault();hearFinish(hear.freq,false)}
+});
+</script>
+<script>
+"use strict";
+/* ---------- EDITOR ---------- */
+var ed={buf:null,name:"audio",src:null};
+function edDrawWave(){
+  var c=$("edWave"),g=c.getContext("2d"),W=c.width,H=c.height;
+  g.clearRect(0,0,W,H);
+  if(!ed.buf)return;
+  var d=ed.buf.getChannelData(0),step=Math.max(1,Math.floor(d.length/W));
+  var s0=+$("edStart").value/1000,s1=+$("edEnd").value/1000;
+  for(var x=0;x<W;x++){
+    var mn=1,mx=-1,base=x*step;
+    for(var i=0;i<step;i+=Math.max(1,step>>4)){var v=d[base+i]||0;if(v<mn)mn=v;if(v>mx)mx=v}
+    var frac=x/W;
+    g.fillStyle=(frac>=s0&&frac<=s1)?"#3ddc84":"#33463c";
+    var y1=(1-mx)/2*H,y2=(1-mn)/2*H;
+    g.fillRect(x,y1,1,Math.max(1,y2-y1));
+  }
+}
+function edTimes(){
+  if(!ed.buf)return;
+  var dur=ed.buf.duration;
+  var a=+$("edStart").value/1000*dur,b=+$("edEnd").value/1000*dur;
+  if(b<a+0.05){b=a+0.05}
+  $("edStartVal").textContent=fmt(a,1)+" s";
+  $("edEndVal").textContent=fmt(b,1)+" s · fragmento "+fmt(b-a,1)+" s";
+  return[a,b];
+}
+function estimateBpm(buf){
+  try{
+    var d=buf.getChannelData(0),sr=buf.sampleRate,hop=512;
+    var n=Math.min(Math.floor(d.length/hop),4000),env=new Float32Array(n);
+    for(var i=0;i<n;i++){var s=0;for(var j=0;j<hop;j+=8){var v=d[i*hop+j]||0;s+=v*v}env[i]=Math.sqrt(s)}
+    var onset=new Float32Array(n);
+    for(i=1;i<n;i++)onset[i]=Math.max(0,env[i]-env[i-1]);
+    var fps=sr/hop,best=0,bestLag=0;
+    for(var bpm=60;bpm<=180;bpm++){
+      var lag=Math.round(fps*60/bpm),score=0;
+      for(i=lag;i<n;i++)score+=onset[i]*onset[i-lag];
+      if(score>best){best=score;bestLag=bpm}
+    }
+    return best>0?bestLag:0;
+  }catch(e){return 0}
+}
+async function edLoad(file){
+  $("edErr").textContent="";$("edMsg").textContent="Cargando…";
+  try{
+    var ab=await file.arrayBuffer();
+    ed.buf=await ctx().decodeAudioData(ab);
+    ed.name=file.name.replace(/\.[^.]+$/,"")||"audio";
+    var buf=ed.buf,peak=0,sum=0,d=buf.getChannelData(0);
+    for(var i=0;i<d.length;i+=4){var a=Math.abs(d[i]);if(a>peak)peak=a;sum+=d[i]*d[i]}
+    var rms=Math.sqrt(sum/(d.length/4));
+    var bpm=estimateBpm(buf);
+    $("edInfo").innerHTML="<b>"+esc(file.name)+"</b> · duración <b>"+fmtTime(buf.duration)+"</b> · "+
+      (buf.numberOfChannels>1?"estéreo":"mono")+" · "+buf.sampleRate+" Hz · pico <b>"+
+      fmt(20*Math.log10(Math.max(peak,1e-6)),1)+" dB</b> · nivel medio <b>"+
+      fmt(20*Math.log10(Math.max(rms,1e-6)),1)+" dB</b>"+
+      (bpm?" · tempo estimado <b>"+bpm+" BPM</b>":"");
+    $("edStart").value=0;$("edEnd").value=1000;
+    $("edBody").hidden=false;$("edMsg").textContent="";
+    edTimes();edDrawWave();
+  }catch(e){
+    $("edMsg").textContent="";
+    $("edErr").textContent="No se pudo leer ese archivo. Prueba con MP3, WAV, M4A, OGG o un vídeo MP4/MOV.";
+  }
+}
+$("edDrop").addEventListener("click",function(){$("edFile").click()});
+$("edFile").addEventListener("change",function(){if(this.files[0])edLoad(this.files[0])});
+["dragover","dragenter"].forEach(function(ev){$("edDrop").addEventListener(ev,function(e){e.preventDefault();this.classList.add("over")})});
+["dragleave","drop"].forEach(function(ev){$("edDrop").addEventListener(ev,function(e){e.preventDefault();this.classList.remove("over")})});
+$("edDrop").addEventListener("drop",function(e){var f=e.dataTransfer.files[0];if(f)edLoad(f)});
+$("edStart").addEventListener("input",function(){edTimes();edDrawWave()});
+$("edEnd").addEventListener("input",function(){edTimes();edDrawWave()});
+$("edSpeed").addEventListener("input",function(){$("edSpeedVal").textContent=fmt(this.value/100,2)+"×"});
+$("edGain").addEventListener("input",function(){$("edGainVal").textContent=(this.value>0?"+":"")+fmt(+this.value,1)+" dB"});
+$("edFade").addEventListener("input",function(){$("edFadeVal").textContent=fmt(this.value/10,1)+" s"});
+
+async function edRender(){
+  var buf=ed.buf,sr=buf.sampleRate,times=edTimes();
+  var a=Math.floor(times[0]*sr),b=Math.min(buf.length,Math.floor(times[1]*sr));
+  var voice=$("edVoice").value;
+  var speed=+$("edSpeed").value/100;
+  if(voice==="ardilla")speed*=1.5;
+  if(voice==="monstruo")speed*=0.65;
+  var mono=$("edMono").checked;
+  var chIn=buf.numberOfChannels,chOut=mono?1:Math.min(2,chIn);
+  var len=b-a;
+  /* recorte + invertir + ganancia + fundidos + normalizar, muestra a muestra */
+  var chans=[];
+  for(var c=0;c<chOut;c++){
+    var srcC=buf.getChannelData(Math.min(c,chIn-1));
+    var arr=new Float32Array(len);
+    for(var i=0;i<len;i++)arr[i]=srcC[a+i];
+    if(mono&&chIn>1){var r=buf.getChannelData(1);for(i=0;i<len;i++)arr[i]=(arr[i]+r[a+i])/2}
+    if($("edReverse").checked)arr.reverse();
+    chans.push(arr);
+  }
+  var gainDb=+$("edGain").value,g=Math.pow(10,gainDb/20);
+  var peak=0;
+  chans.forEach(function(arr){for(var i=0;i<arr.length;i++){arr[i]*=g;var av=Math.abs(arr[i]);if(av>peak)peak=av}});
+  if($("edNorm").checked&&peak>0){
+    var target=Math.pow(10,-1/20),k=target/peak;
+    chans.forEach(function(arr){for(var i=0;i<arr.length;i++)arr[i]*=k});
+  }
+  var fade=Math.min(Math.floor(+$("edFade").value/10*sr),Math.floor(len/2));
+  if(fade>0)chans.forEach(function(arr){
+    for(var i=0;i<fade;i++){var f=i/fade;arr[i]*=f;arr[len-1-i]*=f}
+  });
+  /* velocidad / eco / efectos con contexto offline */
+  var echo=$("edEcho").checked;
+  var outLen=Math.ceil(len/speed)+(echo?sr:0);
+  var off=new OfflineAudioContext(chOut,outLen,sr);
+  var tmp=off.createBuffer(chOut,len,sr);
+  chans.forEach(function(arr,c){tmp.copyToChannel(arr,c)});
+  var src=off.createBufferSource();src.buffer=tmp;src.playbackRate.value=speed;
+  var node=src;
+  if(voice==="robot"){
+    var ring=off.createGain();ring.gain.value=0;
+    var lfo=off.createOscillator();lfo.frequency.value=50;
+    var lfoG=off.createGain();lfoG.gain.value=0.9;
+    lfo.connect(lfoG);lfoG.connect(ring.gain);lfo.start();
+    node.connect(ring);node=ring;
+  }
+  if(voice==="radio"||voice==="telefono"){
+    var hp=off.createBiquadFilter();hp.type="highpass";hp.frequency.value=voice==="radio"?400:300;
+    var lp=off.createBiquadFilter();lp.type="lowpass";lp.frequency.value=voice==="radio"?2800:3400;
+    node.connect(hp);hp.connect(lp);node=lp;
+  }
+  node.connect(off.destination);
+  if(echo){
+    var delay=off.createDelay(1);delay.delayTime.value=0.28;
+    var fb=off.createGain();fb.gain.value=0.38;
+    var wet=off.createGain();wet.gain.value=0.45;
+    node.connect(delay);delay.connect(fb);fb.connect(delay);delay.connect(wet);wet.connect(off.destination);
+  }
+  src.start();
+  return off.startRendering();
+}
+function edStopPlay(){if(ed.src){try{ed.src.stop()}catch(e){}ed.src=null;
+  $("edPlay").textContent="▶ Escuchar resultado";$("edPlayOrig").textContent="▶ Escuchar original";}}
+function edPlayBuf(buf,btn,label){
+  var ac=ctx();edStopPlay();
+  ed.src=ac.createBufferSource();ed.src.buffer=buf;ed.src.connect(ac.destination);
+  ed.src.onended=function(){ed.src=null;btn.textContent=label};
+  ed.src.start();btn.textContent="■ Parar";
+}
+$("edPlayOrig").addEventListener("click",function(){
+  if(ed.src){edStopPlay();return}
+  edPlayBuf(ed.buf,this,"▶ Escuchar original");
+});
+$("edPlay").addEventListener("click",async function(){
+  if(ed.src){edStopPlay();return}
+  this.textContent="Procesando…";
+  var out=await edRender();
+  edPlayBuf(out,this,"▶ Escuchar resultado");
+});
+$("edDownload").addEventListener("click",async function(){
+  this.disabled=true;$("edMsg").textContent="Procesando…";
+  try{
+    var out=await edRender(),fmtSel=$("edFmt").value;
+    if(fmtSel==="mp3"&&typeof lamejs!=="undefined"){
+      downloadBlob(bufferToMp3(out),ed.name+"-editado.mp3");
+    }else{
+      downloadBlob(bufferToWav(out),ed.name+"-editado.wav");
+      if(fmtSel==="mp3")$("edMsg").textContent="MP3 no disponible sin conexión: descargado en WAV.";
+    }
+    if(!($("edMsg").textContent))$("edMsg").textContent="Descargado ✓";
+  }catch(e){$("edErr").textContent="Error al procesar: "+e.message}
+  this.disabled=false;
+});
+
+/* unir audios */
+var joinList=[];
+$("joinPick").addEventListener("click",function(){$("joinFiles").click()});
+$("joinFiles").addEventListener("change",function(){
+  joinList=Array.prototype.slice.call(this.files);
+  $("joinBtn").disabled=joinList.length<2;
+  $("joinMsg").textContent=joinList.length?joinList.length+" archivo(s): "+joinList.map(function(f){return f.name}).join(" + "):"";
+});
+$("joinBtn").addEventListener("click",async function(){
+  this.disabled=true;$("joinMsg").textContent="Uniendo…";
+  try{
+    var ac=ctx(),bufs=[];
+    for(var i=0;i<joinList.length;i++)bufs.push(await ac.decodeAudioData(await joinList[i].arrayBuffer()));
+    var sr=bufs[0].sampleRate,total=0;
+    bufs.forEach(function(b){total+=Math.round(b.duration*sr)});
+    var off=new OfflineAudioContext(2,total,sr),t=0;
+    bufs.forEach(function(b){
+      var s=off.createBufferSource();s.buffer=b;s.connect(off.destination);s.start(t);t+=b.duration;
+    });
+    var out=await off.startRendering();
+    downloadBlob(bufferToWav(out),"audios-unidos.wav");
+    $("joinMsg").textContent="Unidos "+bufs.length+" audios ("+fmtTime(out.duration)+") ✓";
+  }catch(e){$("joinMsg").textContent="Error: algún archivo no se pudo leer."}
+  this.disabled=false;
+});
+
+/* ---------- GRABADORA ---------- */
+var rec={on:false,stream:null,mr:null,chunks:[],buf:null,an:null,raf:0,t0:0,src:null};
+async function recStart(){
+  $("recErr").textContent="";
+  try{rec.stream=await micStream()}catch(e){$("recErr").textContent=micError(e);return}
+  var ac=ctx(),src=ac.createMediaStreamSource(rec.stream);
+  rec.an=ac.createAnalyser();rec.an.fftSize=1024;src.connect(rec.an);
+  rec.chunks=[];rec.mr=new MediaRecorder(rec.stream);
+  rec.mr.ondataavailable=function(e){if(e.data.size)rec.chunks.push(e.data)};
+  rec.mr.onstop=async function(){
+    try{
+      var blob=new Blob(rec.chunks,{type:rec.mr.mimeType});
+      rec.buf=await ctx().decodeAudioData(await blob.arrayBuffer());
+      $("recPlay").disabled=false;$("recDown").disabled=false;
+      $("recState").textContent="Grabación lista · "+fmtTime(rec.buf.duration);
+    }catch(e){$("recErr").textContent="No se pudo procesar la grabación."}
+  };
+  rec.mr.start();rec.on=true;rec.t0=Date.now();
+  $("recDisplay").classList.add("live");$("recState").textContent="Grabando";
+  $("recBtn").textContent="■ Parar";
+  var data=new Float32Array(rec.an.fftSize);
+  (function loop(){
+    if(!rec.on)return;
+    rec.an.getFloatTimeDomainData(data);
+    var s=0;for(var i=0;i<data.length;i++)s+=data[i]*data[i];
+    var db=20*Math.log10(Math.max(Math.sqrt(s/data.length),1e-7));
+    $("recBar").style.width=Math.max(0,Math.min(100,(db+60)/60*100))+"%";
+    $("recTime").textContent=fmtTime((Date.now()-rec.t0)/1000);
+    rec.raf=requestAnimationFrame(loop);
+  })();
+}
+function recStop(){
+  rec.on=false;cancelAnimationFrame(rec.raf);
+  if(rec.mr&&rec.mr.state!=="inactive")rec.mr.stop();
+  if(rec.stream)rec.stream.getTracks().forEach(function(t){t.stop()});
+  $("recDisplay").classList.remove("live");$("recBtn").textContent="● Grabar";
+  $("recBar").style.width="0%";
+}
+$("recBtn").addEventListener("click",function(){rec.on?recStop():recStart()});
+$("recPlay").addEventListener("click",function(){
+  if(rec.src){try{rec.src.stop()}catch(e){}rec.src=null;this.textContent="▶ Escuchar";return}
+  var ac=ctx();rec.src=ac.createBufferSource();rec.src.buffer=rec.buf;rec.src.connect(ac.destination);
+  var btn=this;rec.src.onended=function(){rec.src=null;btn.textContent="▶ Escuchar"};
+  rec.src.start();this.textContent="■ Parar";
+});
+$("recDown").addEventListener("click",function(){
+  var d=new Date(),p=function(n){return("0"+n).slice(-2)};
+  downloadBlob(bufferToWav(rec.buf),"grabacion-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+".wav");
+});
+</script>
+<script>
+"use strict";
+/* ---------- GENERADOR DE TONOS ---------- */
+var tone={on:false,osc:null,gain:null,pan:null,wave:"sine",chan:0};
+var NOTE_NAMES=["Do","Do♯","Re","Re♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"];
+function noteName(freq){
+  var midi=Math.round(69+12*Math.log2(freq/440));
+  var name=NOTE_NAMES[((midi%12)+12)%12]+(Math.floor(midi/12)-1);
+  var exact=440*Math.pow(2,(midi-69)/12);
+  var cents=Math.round(1200*Math.log2(freq/exact));
+  return name+(cents?" ("+(cents>0?"+":"")+cents+" cents)":" · afinado");
+}
+function toneFreq(){return Math.round(20*Math.pow(1000,+$("toneFreq").value/10000))}
+function toneUpdate(){
+  var f=toneFreq();
+  $("toneVal").textContent=f>=1000?fmt(f/1000,2).replace(/0+$/,"").replace(/,$/,"")+"k":f;
+  $("toneFreqVal").textContent=f>=1000?fmt(f/1000,2)+" kHz":f+" Hz";
+  $("toneNote").textContent=noteName(f);
+  $("toneVolVal").textContent=$("toneVol").value+" %";
+  if(tone.on){
+    tone.osc.frequency.setTargetAtTime(f,ctx().currentTime,0.02);
+    tone.gain.gain.setTargetAtTime($("toneVol").value/100*0.4,ctx().currentTime,0.02);
+  }
+}
+$("toneFreq").addEventListener("input",toneUpdate);
+$("toneVol").addEventListener("input",toneUpdate);
+function segWire(id,fn){$(id).addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  this.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});
+  b.classList.add("on");fn(b);
+});}
+segWire("waveSeg",function(b){tone.wave=b.dataset.w;if(tone.on)tone.osc.type=tone.wave});
+segWire("chanSeg",function(b){tone.chan=parseFloat(b.dataset.c);if(tone.on&&tone.pan)tone.pan.pan.value=tone.chan});
+var QUICK=[30,60,100,250,440,1000,4000,8000,12000,16000];
+$("quickSeg").innerHTML=QUICK.map(function(f){
+  return '<button data-f="'+f+'">'+(f>=1000?(f/1000)+"k":f)+'</button>';
+}).join("");
+$("quickSeg").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var f=+b.dataset.f;
+  $("toneFreq").value=Math.round(Math.log(f/20)/Math.log(1000)*10000);
+  toneUpdate();
+});
+$("toneBtn").addEventListener("click",function(){
+  var ac=ctx();
+  if(tone.on){
+    tone.gain.gain.setTargetAtTime(0,ac.currentTime,0.03);
+    var o=tone.osc;setTimeout(function(){try{o.stop()}catch(e){}},150);
+    tone.on=false;this.textContent="▶ Reproducir tono";
+    $("toneDisplay").classList.remove("live");$("toneState").textContent="Parado";
+    return;
+  }
+  tone.osc=ac.createOscillator();tone.osc.type=tone.wave;tone.osc.frequency.value=toneFreq();
+  tone.gain=ac.createGain();tone.gain.gain.value=0;
+  tone.gain.gain.setTargetAtTime($("toneVol").value/100*0.4,ac.currentTime,0.05);
+  var out=tone.gain;
+  if(ac.createStereoPanner){tone.pan=ac.createStereoPanner();tone.pan.pan.value=tone.chan;tone.gain.connect(tone.pan);out=tone.pan;}
+  tone.osc.connect(tone.gain);out.connect(ac.destination);tone.osc.start();
+  tone.on=true;this.textContent="■ Parar tono";
+  $("toneDisplay").classList.add("live");$("toneState").textContent="Sonando";
+});
+toneUpdate();
+
+/* ---------- RUIDO ---------- */
+var noise={on:false,type:"white",src:null,gain:null,timer:0};
+function noiseBuffer(ac,type,seconds){
+  var len=ac.sampleRate*seconds,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  var b0=0,b1=0,b2=0,last=0;
+  for(var i=0;i<len;i++){
+    var w=Math.random()*2-1;
+    if(type==="white")d[i]=w*0.5;
+    else if(type==="pink"){
+      b0=0.997*b0+0.029591*w;b1=0.985*b1+0.032534*w;b2=0.95*b2+0.048056*w;
+      d[i]=(b0+b1+b2+w*0.05)*1.6;
+    }else{
+      last=(last+0.02*w)/1.02;d[i]=last*3.2;
+    }
+  }
+  return buf;
+}
+segWire("noiseSeg",function(b){
+  noise.type=b.dataset.n;
+  if(noise.on){noiseStop();noiseStart();}
+});
+$("noiseVol").addEventListener("input",function(){
+  $("noiseVolVal").textContent=this.value+" %";
+  if(noise.on)noise.gain.gain.setTargetAtTime(this.value/100*0.6,ctx().currentTime,0.05);
+});
+function noiseStart(){
+  var ac=ctx();
+  noise.src=ac.createBufferSource();
+  noise.src.buffer=noiseBuffer(ac,noise.type,4);noise.src.loop=true;
+  noise.gain=ac.createGain();noise.gain.gain.value=0;
+  noise.gain.gain.setTargetAtTime($("noiseVol").value/100*0.6,ac.currentTime,0.4);
+  noise.src.connect(noise.gain);noise.gain.connect(ac.destination);noise.src.start();
+  noise.on=true;$("noiseBtn").textContent="■ Parar";
+  clearTimeout(noise.timer);
+  var mins=+$("noiseTimer").value;
+  if(mins>0)noise.timer=setTimeout(function(){if(noise.on)noiseStop()},mins*60000);
+}
+function noiseStop(){
+  if(noise.src){try{noise.src.stop()}catch(e){}noise.src=null}
+  noise.on=false;$("noiseBtn").textContent="▶ Escuchar";clearTimeout(noise.timer);
+}
+$("noiseBtn").addEventListener("click",function(){noise.on?noiseStop():noiseStart()});
+$("noiseTimer").addEventListener("change",function(){if(noise.on){noiseStop();noiseStart()}});
+$("noiseDown").addEventListener("click",function(){
+  var ac=ctx(),buf=noiseBuffer(ac,noise.type,60);
+  var names={white:"blanco",pink:"rosa",brown:"marron"};
+  downloadBlob(bufferToWav(buf),"ruido-"+names[noise.type]+"-1min.wav");
+});
+
+/* ---------- METRÓNOMO ---------- */
+var metro={on:false,bpm:100,beats:4,beat:0,next:0,timer:0};
+function metroDots(){
+  var h="";
+  for(var i=0;i<metro.beats;i++)h+='<i class="'+(i===0?"acc":"")+'" data-i="'+i+'"></i>';
+  $("metroDots").innerHTML=h;
+}
+metroDots();
+$("metroBpm").addEventListener("input",function(){
+  metro.bpm=+this.value;$("metroVal").textContent=metro.bpm;$("metroBpmVal").textContent=metro.bpm+" BPM";
+});
+segWire("beatSeg",function(b){metro.beats=+b.dataset.b;metro.beat=0;metroDots()});
+function metroClick(time,accent){
+  var ac=ctx(),o=ac.createOscillator(),g=ac.createGain();
+  o.frequency.value=accent?1560:1040;
+  g.gain.setValueAtTime(accent?0.5:0.32,time);
+  g.gain.exponentialRampToValueAtTime(0.001,time+0.07);
+  o.connect(g);g.connect(ac.destination);o.start(time);o.stop(time+0.09);
+  var beat=metro.beat,delay=Math.max(0,(time-ac.currentTime)*1000);
+  setTimeout(function(){
+    document.querySelectorAll("#metroDots i").forEach(function(d,i){d.classList.toggle("on",i===beat)});
+  },delay);
+}
+function metroScheduler(){
+  var ac=ctx();
+  while(metro.next<ac.currentTime+0.12){
+    metroClick(metro.next,metro.beat===0);
+    metro.next+=60/metro.bpm;
+    metro.beat=(metro.beat+1)%metro.beats;
+  }
+}
+$("metroBtn").addEventListener("click",function(){
+  var ac=ctx();
+  if(metro.on){
+    metro.on=false;clearInterval(metro.timer);
+    this.textContent="▶ Empezar";
+    $("metroDisplay").classList.remove("live");$("metroState").textContent="Parado";
+    document.querySelectorAll("#metroDots i").forEach(function(d){d.classList.remove("on")});
+    return;
+  }
+  metro.on=true;metro.beat=0;metro.next=ac.currentTime+0.06;
+  metroScheduler();metro.timer=setInterval(metroScheduler,25);
+  this.textContent="■ Parar";
+  $("metroDisplay").classList.add("live");$("metroState").textContent="Sonando";
+});
+var taps=[];
+$("tapBtn").addEventListener("click",function(){
+  var now=performance.now();
+  if(taps.length&&now-taps[taps.length-1]>2500)taps=[];
+  taps.push(now);if(taps.length>6)taps.shift();
+  if(taps.length>1){
+    var avg=(taps[taps.length-1]-taps[0])/(taps.length-1);
+    var bpm=Math.max(30,Math.min(250,Math.round(60000/avg)));
+    metro.bpm=bpm;$("metroBpm").value=bpm;
+    $("metroVal").textContent=bpm;$("metroBpmVal").textContent=bpm+" BPM";
+  }
+  this.textContent="Marca el tempo ("+taps.length+")";
+});
+
+/* ---------- AFINADOR ---------- */
+var tuner={on:false,stream:null,an:null,raf:0};
+function autoCorrelate(buf,sr){
+  var size=buf.length,rms=0;
+  for(var i=0;i<size;i++)rms+=buf[i]*buf[i];
+  if(Math.sqrt(rms/size)<0.01)return -1;
+  var r1=0,r2=size-1,th=0.2;
+  for(i=0;i<size/2;i++)if(Math.abs(buf[i])<th){r1=i;break}
+  for(i=1;i<size/2;i++)if(Math.abs(buf[size-i])<th){r2=size-i;break}
+  var b=buf.slice(r1,r2),n=b.length,c=new Float32Array(n);
+  for(var lag=0;lag<n;lag++){var s=0;for(i=0;i<n-lag;i++)s+=b[i]*b[i+lag];c[lag]=s}
+  var d=0;while(d<n-1&&c[d]>c[d+1])d++;
+  var maxv=-1,maxp=-1;
+  for(i=d;i<n;i++)if(c[i]>maxv){maxv=c[i];maxp=i}
+  if(maxp<=0)return -1;
+  var t0=maxp;
+  if(t0>0&&t0<n-1){
+    var x1=c[t0-1],x2=c[t0],x3=c[t0+1],a=(x1+x3-2*x2)/2,bb=(x3-x1)/2;
+    if(a)t0=t0-bb/(2*a);
+  }
+  return sr/t0;
+}
+async function tunerStart(){
+  $("tunerErr").textContent="";
+  try{tuner.stream=await micStream()}catch(e){$("tunerErr").textContent=micError(e);return}
+  var ac=ctx(),src=ac.createMediaStreamSource(tuner.stream);
+  tuner.an=ac.createAnalyser();tuner.an.fftSize=4096;src.connect(tuner.an);
+  tuner.on=true;
+  $("tunerDisplay").classList.add("live");$("tunerState").textContent="Escuchando";
+  $("tunerBtn").textContent="Parar afinador";
+  var data=new Float32Array(tuner.an.fftSize),last=0;
+  (function loop(ts){
+    if(!tuner.on)return;
+    if(ts-last>90){
+      last=ts;
+      tuner.an.getFloatTimeDomainData(data);
+      var f=autoCorrelate(data,ac.sampleRate);
+      if(f>40&&f<2000){
+        var midi=69+12*Math.log2(f/440),round=Math.round(midi);
+        var cents=Math.round((midi-round)*100);
+        $("tunerNote").textContent=NOTE_NAMES[((round%12)+12)%12]+(Math.floor(round/12)-1);
+        $("tunerNote").style.color=Math.abs(cents)<=5?"var(--grn)":"var(--txt)";
+        $("tunerHz").textContent=fmt(f,1)+" Hz · "+(cents>0?"+":"")+cents+" cents"+(Math.abs(cents)<=5?" · afinado ✓":cents<0?" · sube un poco":" · baja un poco");
+        $("tunerNeedle").style.left=(50+Math.max(-50,Math.min(50,cents)))+"%";
+      }
+    }
+    tuner.raf=requestAnimationFrame(loop);
+  })(0);
+}
+function tunerStop(){
+  tuner.on=false;cancelAnimationFrame(tuner.raf);
+  if(tuner.stream)tuner.stream.getTracks().forEach(function(t){t.stop()});
+  $("tunerDisplay").classList.remove("live");$("tunerState").textContent="Afinador parado";
+  $("tunerBtn").textContent="Activar afinador (micrófono)";
+  $("tunerNote").textContent="--";$("tunerHz").textContent="Toca una cuerda o canta una nota";
+}
+$("tunerBtn").addEventListener("click",function(){tuner.on?tunerStop():tunerStart()});
+
+/* ---------- TEXTO A VOZ ---------- */
+function loadVoices(){
+  var vs=speechSynthesis.getVoices();
+  if(!vs.length)return;
+  vs.sort(function(a,b){return (b.lang.indexOf("es")===0)-(a.lang.indexOf("es")===0)});
+  $("ttsVoice").innerHTML=vs.map(function(v,i){
+    return '<option value="'+i+'">'+esc(v.name)+" ("+esc(v.lang)+")</option>";
+  }).join("");
+  window._voices=vs;
+}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+else{$("ttsBtn").disabled=true;$("ttsBtn").textContent="No disponible en este navegador"}
+$("ttsRate").addEventListener("input",function(){$("ttsRateVal").textContent=fmt(this.value/100,1)+"×"});
+$("ttsPitch").addEventListener("input",function(){$("ttsPitchVal").textContent=fmt(this.value/100,1)});
+$("ttsBtn").addEventListener("click",function(){
+  var txt=$("ttsText").value.trim();if(!txt)return;
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(txt);
+  var vs=window._voices||speechSynthesis.getVoices();
+  var v=vs[+$("ttsVoice").value];
+  if(v){u.voice=v;u.lang=v.lang}else u.lang="es-ES";
+  u.rate=+$("ttsRate").value/100;u.pitch=+$("ttsPitch").value/100;
+  speechSynthesis.speak(u);
+});
+$("ttsStop").addEventListener("click",function(){speechSynthesis.cancel()});
+
+/* ---------- VOZ A TEXTO ---------- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var stt={on:false,rec:null};
+if(!SR){
+  $("sttBtn").disabled=true;$("sttBtn").textContent="Dictado no disponible aquí";
+  $("sttNote").innerHTML="Este navegador no ofrece reconocimiento de voz. Prueba en <b>Chrome o Edge</b> para dictar.";
+}
+$("sttBtn").addEventListener("click",function(){
+  if(stt.on){stt.rec.stop();return}
+  stt.rec=new SR();stt.rec.lang="es-ES";stt.rec.continuous=true;stt.rec.interimResults=true;
+  var base=$("sttText").value;
+  stt.rec.onresult=function(e){
+    var final="",interim="";
+    for(var i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)final+=e.results[i][0].transcript+" ";
+      else interim+=e.results[i][0].transcript;
+    }
+    if(final)base=(base?base.replace(/\s+$/,"")+" ":"")+final;
+    $("sttText").value=base+interim;
+  };
+  stt.rec.onend=function(){stt.on=false;$("sttBtn").textContent="● Dictar"};
+  stt.rec.onerror=function(e){
+    stt.on=false;$("sttBtn").textContent="● Dictar";
+    if(e.error==="not-allowed")$("sttNote").innerHTML="<b>Micrófono denegado.</b> Permítelo en los ajustes del navegador.";
+  };
+  stt.rec.start();stt.on=true;this.textContent="■ Parar dictado";
+});
+$("sttCopy").addEventListener("click",async function(){
+  try{await navigator.clipboard.writeText($("sttText").value);this.textContent="Copiado ✓";
+    var b=this;setTimeout(function(){b.textContent="Copiar texto"},1600);
+  }catch(e){$("sttText").select()}
+});
+$("sttDown").addEventListener("click",function(){
+  downloadBlob(new Blob([$("sttText").value],{type:"text/plain;charset=utf-8"}),"dictado.txt");
+});
+</script>
+</body>
+</html>
